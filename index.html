@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Volunteer Park Criterium: Seattle, Saturday, June 12, 2027.">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Volunteer Park Criterium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a single bright game world. Sea-blue page, voxel park block as the hero, RPG dialog boxes for every section. */
+:root {
+  --sea: #8fd0e4;
+  --box: #fffef8;
+  --ink: #1b2233;
+  --muted: #4a5468;
+  --brick: #c4553b;
+  --rule: #c9cfda;
+  --sun: #f5c542;
+  --font-display: "Pixelify Sans", "Courier New", monospace;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--sea);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.25) 0 2px, transparent 3px);
+  background-size: 140px 90px, 200px 130px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+  display: grid;
+  gap: 28px;
+}
+.box {
+  background: var(--box);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 5px 5px 0 var(--ink);
+  min-width: 0;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0; }
+a { color: var(--brick); font-weight: 700; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.label {
+  font-family: var(--font-display);
+  font-size: .85rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Title banner */
+.title-card { padding: 22px 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; }
+.title-main { display: grid; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.title-card h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+.title-card h1 span { color: var(--brick); }
+.facts { display: grid; gap: 6px; font-family: var(--font-mono); font-size: .92rem; flex: 1 1 280px; min-width: 0; }
+.facts div { display: flex; gap: 10px; }
+.facts b { min-width: 52px; color: var(--muted); font-weight: 500; }
+.cta {
+  display: inline-block;
+  align-self: center;
+  background: var(--sun);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 16px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+.cta:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+
+/* Map */
+.map-section { display: grid; gap: 12px; min-width: 0; }
+.island { position: relative; min-width: 0; }
+#map { width: 100%; height: auto; max-width: 100%; display: block; touch-action: manipulation; }
+.poi-card { position: absolute; left: 18px; bottom: 18px; max-width: 340px; padding: 14px 18px; display: grid; gap: 4px; }
+.poi-card h3 { color: var(--brick); }
+.poi-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.poi-list button {
+  font: 500 .95rem var(--font-display);
+  background: var(--box);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.poi-list button[aria-pressed="true"] { background: var(--ink); color: var(--box); }
+@media (max-width: 720px) {
+  .poi-card { position: static; max-width: none; margin-top: 10px; }
+}
+
+/* Schedule */
+.schedule { padding: 24px; display: grid; gap: 16px; }
+.schedule-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.races { list-style: none; margin: 0; padding: 0; display: grid; }
+.races li {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 2px dashed var(--rule);
+}
+.races li:first-child { border-top: 0; }
+.time { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.race-name { font-weight: 700; }
+.race-meta { font-family: var(--font-mono); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { color: var(--muted); font-size: .95rem; }
+
+/* Info grid */
+.info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.info .box { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.price { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-family: var(--font-mono); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.price .head { grid-column: 1 / -1; font-family: var(--font-display); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; margin-top: 6px; }
+.info .cta { margin-top: 4px; }
+footer { text-align: center; font-family: var(--font-display); color: var(--ink); }
+
+@media (max-width: 820px) {
+  .info { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .races li { grid-template-columns: 64px minmax(0, 1fr); }
+  .race-meta { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="box title-card">
+    <div class="title-main">
+      <p class="label">Seattle · since 1968</p>
+      <h1>Volunteer Park <span>Criterium</span></h1>
+    </div>
+    <div class="facts">
+      <div><b>DATE</b>Saturday, June 12, 2027</div>
+      <div><b>WHERE</b>Volunteer Park, Capitol Hill</div>
+      <div><b>RACES</b>10 races, 10:00am – 7:00pm</div>
+      <div><b>LAP</b>0.68 mi clockwise, 70 ft climb</div>
+    </div>
+    <a class="cta" href="https://www.bikereg.com" target="_blank" rel="noopener">Registration opens Mar 1 ▸</a>
+  </section>
+
+  <section class="map-section" aria-label="Course map">
+    <div class="island">
+      <canvas id="map" width="1500" height="983" aria-label="Isometric map of the Volunteer Park criterium course: the finishing straight past the Asian Art Museum, the roundabout around the brick water tower, the reservoir, the climb on the west side, the statue roundabout by the conservatory, and the race-day tents, food truck and beer garden"></canvas>
+      <div class="box poi-card" aria-live="polite">
+        <p class="label">On the map</p>
+        <h3 id="poi-title">Start / Finish</h3>
+        <p id="poi-text">The line is on the straight right outside the Asian Art Museum.</p>
+      </div>
+    </div>
+    <div class="poi-list" id="poi-list"></div>
+  </section>
+
+  <section class="box schedule" id="schedule">
+    <div class="schedule-head">
+      <h2>Race schedule</h2>
+      <p class="label">Saturday, June 12, 2027</p>
+    </div>
+    <ol class="races">
+      <li><span class="time">10:00</span><span class="race-name">4/Novice Men 40+</span><span class="race-meta">40 min · 75 riders</span></li>
+      <li><span class="time">10:45</span><span class="race-name">4/Novice Women</span><span class="race-meta">30 min · 75 riders</span></li>
+      <li><span class="time">11:20</span><span class="race-name">4/Novice Men</span><span class="race-meta">45 min · 75 riders</span></li>
+      <li><span class="time">12:10</span><span class="race-name">3/4 Men 40+</span><span class="race-meta">45 min · 100 riders</span></li>
+      <li><span class="time">1:00</span><span class="race-name">1/2/3/4 Men 50+</span><span class="race-meta">45 min · 100 riders</span></li>
+      <li><span class="time">1:50</span><span class="race-name">1/2/3 Men 35+</span><span class="race-meta">50 min · 100 riders</span></li>
+      <li><span class="time">2:45</span><span class="race-name">3/4 Women</span><span class="race-meta">45 min · 100 riders</span></li>
+      <li><span class="time">3:35</span><span class="race-name">3 Men</span><span class="race-meta">60 min · 100 riders</span></li>
+      <li><span class="time">4:40</span><span class="race-name">P/1/2/3 Women</span><span class="race-meta">60 min · 100 riders</span></li>
+      <li><span class="time">5:45</span><span class="race-name">P/1/2 Men</span><span class="race-meta">75 min · 100 riders</span></li>
+    </ol>
+    <p class="note">Podium ceremonies about 30 minutes after each race. All prizes are handed out at the podium.</p>
+  </section>
+
+  <section class="info">
+    <div class="box">
+      <p class="label">Racers</p>
+      <h2>Register</h2>
+      <p>Pre-registration opens on BikeReg on March 1. The price goes up after May 31 at 10:00pm MDT.</p>
+      <div class="price">
+        <span class="head">Online</span>
+        <span>Through May 31</span><span>$50</span>
+        <span>From June 1</span><span>$60</span>
+        <span>Second race</span><span>$25</span>
+        <span class="head">Day-of</span>
+        <span>First race</span><span>$70</span>
+        <span>Second race</span><span>$30</span>
+      </div>
+      <a class="cta" href="https://www.bikereg.com" target="_blank" rel="noopener">Register on BikeReg ▸</a>
+    </div>
+    <div class="box">
+      <p class="label">Spectators</p>
+      <h2>Come watch</h2>
+      <p>Free to watch all day. The best spot is the finishing straight in front of the Asian Art Museum, where every race ends in a sprint and podiums follow about 30 minutes later.</p>
+    </div>
+    <div class="box">
+      <p class="label">Food &amp; beer</p>
+      <h2>Stay all day</h2>
+      <p>A food truck parks along the finish line and serves from 9:30am to 6:30pm.</p>
+      <p>The WSBA beer garden sits on the finishing straight and stays open until 8:30pm. Cards accepted.</p>
+    </div>
+    <div class="box">
+      <p class="label">Volunteers</p>
+      <h2>Join the crew</h2>
+      <p>About 50 volunteers run the day: corner marshals, registration, beer garden, course setup and teardown. Sign-up opens in April. Volunteers get a food truck lunch coupon.</p>
+    </div>
+  </section>
+
+  <footer>Hosted by Seattle Super Squadra Cycling Team</footer>
+</div>
+
+<script>
+const D = {"road":[[53.3,-155.6],[53.3,-155.5],[53.2,-155.5],[53.1,-155.4],[53.0,-155.3],[52.8,-155.2],[52.6,-155.1],[52.4,-154.9],[52.1,-154.8],[51.8,-154.6],[51.5,-154.3],[51.1,-154.1],[50.7,-153.8],[50.3,-153.5],[49.8,-153.2],[49.3,-152.9],[48.8,-152.5],[48.2,-152.2],[47.6,-151.8],[47.0,-151.3],[46.3,-150.9],[45.6,-150.4],[44.8,-150.0],[44.1,-149.4],[43.2,-148.9],[42.4,-148.4],[41.5,-147.8],[40.6,-147.2],[39.7,-146.6],[38.7,-145.9],[37.7,-145.3],[36.7,-144.6],[35.6,-143.9],[34.5,-143.2],[33.3,-142.6],[32.0,-141.9],[30.7,-141.4],[29.4,-140.8],[27.9,-140.3],[26.4,-139.8],[24.9,-139.3],[23.3,-138.9],[21.6,-138.5],[19.9,-138.1],[18.1,-137.7],[16.3,-137.4],[14.4,-137.1],[12.4,-136.9],[10.4,-136.6],[8.4,-136.4],[6.2,-136.3],[4.0,-136.1],[1.8,-136.0],[-0.5,-135.9],[-2.9,-135.9],[-5.3,-135.9],[-7.8,-135.9],[-10.3,-135.9],[-12.9,-136.0],[-15.6,-136.1],[-18.3,-136.2],[-21.1,-136.4],[-23.9,-136.6],[-26.8,-136.8],[-29.7,-137.0],[-32.7,-137.3],[-35.5,-137.5],[-38.4,-137.7],[-41.3,-137.8],[-44.1,-137.9],[-46.9,-138.1],[-49.6,-138.1],[-52.3,-138.2],[-55.0,-138.2],[-57.7,-138.3],[-60.4,-138.2],[-63.0,-138.2],[-65.5,-138.2],[-68.1,-138.1],[-70.6,-138.0],[-73.1,-137.9],[-75.6,-137.7],[-78.1,-137.6],[-80.5,-137.4],[-82.9,-137.2],[-85.2,-136.9],[-87.6,-136.7],[-89.9,-136.4],[-92.2,-136.1],[-94.4,-135.8],[-96.6,-135.4],[-98.8,-135.0],[-101.0,-134.6],[-103.1,-134.2],[-105.2,-133.8],[-107.3,-133.3],[-109.4,-132.8],[-111.4,-132.3],[-113.3,-131.8],[-115.3,-131.3],[-117.2,-130.8],[-119.0,-130.3],[-120.8,-129.8],[-122.5,-129.3],[-124.2,-128.9],[-125.9,-128.4],[-127.5,-127.9],[-129.1,-127.4],[-130.7,-126.9],[-132.1,-126.4],[-133.6,-125.9],[-135.0,-125.4],[-136.3,-124.9],[-137.7,-124.4],[-138.9,-123.9],[-140.2,-123.4],[-141.4,-122.9],[-142.5,-122.4],[-143.6,-121.9],[-144.7,-121.4],[-145.7,-120.9],[-146.7,-120.4],[-147.6,-119.9],[-148.5,-119.4],[-149.3,-118.9],[-150.1,-118.4],[-150.8,-117.9],[-151.6,-117.4],[-152.2,-116.9],[-152.9,-116.4],[-153.6,-115.8],[-154.2,-115.2],[-154.9,-114.5],[-155.6,-113.8],[-156.3,-113.1],[-157.0,-112.3],[-157.7,-111.5],[-158.4,-110.6],[-159.1,-109.8],[-159.8,-108.8],[-160.5,-107.9],[-161.2,-106.8],[-161.9,-105.8],[-162.6,-104.7],[-163.3,-103.6],[-164.0,-102.4],[-164.8,-101.2],[-165.5,-100.0],[-166.2,-98.7],[-166.9,-97.4],[-167.7,-96.1],[-168.4,-94.7],[-169.2,-93.2],[-169.9,-91.8],[-170.6,-90.3],[-171.4,-88.7],[-172.1,-87.1],[-172.9,-85.5],[-173.7,-83.8],[-174.4,-82.1],[-175.2,-80.4],[-175.9,-78.7],[-176.6,-77.0],[-177.3,-75.2],[-177.9,-73.5],[-178.6,-71.8],[-179.2,-70.1],[-179.7,-68.5],[-180.3,-66.8],[-180.8,-65.1],[-181.2,-63.5],[-181.7,-61.8],[-182.1,-60.2],[-182.5,-58.6],[-182.9,-57.0],[-183.2,-55.3],[-183.5,-53.7],[-183.8,-52.1],[-184.1,-50.5],[-184.3,-49.0],[-184.5,-47.4],[-184.7,-45.9],[-184.8,-44.3],[-184.9,-42.8],[-185.0,-41.2],[-185.1,-39.7],[-185.1,-38.2],[-185.1,-36.7],[-185.1,-35.2],[-185.0,-33.7],[-184.9,-32.2],[-184.8,-30.7],[-184.7,-29.3],[-184.5,-27.8],[-184.3,-26.3],[-184.1,-24.9],[-183.9,-23.4],[-183.6,-21.9],[-183.4,-20.5],[-183.1,-19.0],[-182.8,-17.5],[-182.4,-16.1],[-182.1,-14.6],[-181.7,-13.1],[-181.3,-11.7],[-180.9,-10.2],[-180.5,-8.8],[-180.0,-7.3],[-179.5,-5.8],[-179.0,-4.3],[-178.5,-2.9],[-178.0,-1.4],[-177.4,0.1],[-176.8,1.5],[-176.2,3.0],[-175.6,4.5],[-174.9,5.9],[-174.3,7.4],[-173.6,8.9],[-172.9,10.3],[-172.1,11.8],[-171.4,13.3],[-170.6,14.7],[-169.8,16.2],[-169.0,17.7],[-168.1,19.1],[-167.2,20.7],[-166.3,22.2],[-165.3,23.8],[-164.3,25.3],[-163.3,26.9],[-162.2,28.6],[-161.1,30.2],[-160.0,31.9],[-158.8,33.6],[-157.6,35.3],[-156.3,37.0],[-155.0,38.8],[-153.7,40.6],[-152.3,42.4],[-150.9,44.2],[-149.4,46.1],[-148.0,47.9],[-146.4,49.8],[-144.9,51.8],[-143.3,53.7],[-141.7,55.6],[-140.0,57.6],[-138.3,59.6],[-136.6,61.7],[-134.8,63.7],[-132.9,65.8],[-131.1,67.9],[-129.2,70.0],[-127.3,72.2],[-125.3,74.3],[-123.3,76.5],[-121.3,78.7],[-119.3,80.8],[-117.2,83.0],[-115.2,85.1],[-113.1,87.3],[-111.1,89.4],[-109.0,91.5],[-106.9,93.6],[-104.8,95.7],[-102.7,97.7],[-100.6,99.8],[-98.5,101.8],[-96.3,103.9],[-94.2,105.9],[-92.0,107.9],[-89.8,109.9],[-87.6,111.9],[-85.4,113.9],[-83.2,115.8],[-81.0,117.8],[-78.8,119.7],[-76.5,121.7],[-74.3,123.6],[-72.0,125.5],[-69.7,127.4],[-67.5,129.3],[-65.2,131.1],[-62.9,133.0],[-60.5,134.8],[-58.2,136.7],[-55.9,138.5],[-53.5,140.3],[-51.2,142.1],[-48.9,143.8],[-46.7,145.5],[-44.5,147.1],[-42.3,148.7],[-40.2,150.3],[-38.1,151.8],[-36.1,153.3],[-34.0,154.7],[-32.1,156.1],[-30.1,157.4],[-28.2,158.7],[-26.3,159.9],[-24.5,161.2],[-22.7,162.3],[-20.9,163.4],[-19.2,164.5],[-17.5,165.6],[-15.9,166.6],[-14.3,167.5],[-12.7,168.4],[-11.1,169.3],[-9.6,170.1],[-8.2,170.9],[-6.7,171.6],[-5.3,172.3],[-4.0,173.0],[-2.7,173.6],[-1.4,174.1],[-0.1,174.7],[1.1,175.1],[2.2,175.6],[3.4,176.0],[4.5,176.4],[5.6,176.8],[6.7,177.2],[7.7,177.5],[8.8,177.9],[9.8,178.2],[10.7,178.5],[11.7,178.8],[12.6,179.1],[13.5,179.4],[14.4,179.7],[15.2,179.9],[16.1,180.2],[16.9,180.4],[17.6,180.6],[18.4,180.8],[19.1,181.0],[19.8,181.2],[20.5,181.3],[21.1,181.4],[21.8,181.6],[22.4,181.7],[23.0,181.8],[23.5,181.9],[24.1,181.9],[24.6,182.0],[25.0,182.0],[25.5,182.1],[25.9,182.1],[26.3,182.1],[26.7,182.1],[27.1,182.0],[27.5,182.0],[27.9,182.0],[28.3,182.0],[28.7,182.0],[29.1,182.0],[29.5,182.0],[29.9,181.9],[30.3,181.9],[30.7,181.9],[31.1,181.9],[31.6,181.9],[32.0,181.9],[32.4,181.9],[32.9,181.9],[33.3,181.9],[33.8,181.9],[34.2,181.9],[34.6,181.8],[35.1,181.8],[35.6,181.8],[36.0,181.8],[36.5,181.8],[37.0,181.8],[37.4,181.8],[37.9,181.8],[38.4,181.8],[38.9,181.8],[39.4,181.8],[39.9,181.8],[40.4,181.8],[40.9,181.8],[41.3,181.8],[41.8,181.8],[42.3,181.8],[42.7,181.8],[43.1,181.8],[43.5,181.8],[43.9,181.8],[44.3,181.8],[44.7,181.8],[45.0,181.8],[45.3,181.8],[45.6,181.8],[45.9,181.8],[46.2,181.8],[46.5,181.8],[46.7,181.8],[47.0,181.8],[47.2,181.8],[47.4,181.8],[47.6,181.8],[47.8,181.8],[47.9,181.8],[48.0,181.8],[48.2,181.8],[48.3,181.8],[48.4,181.8],[48.5,181.8],[48.5,181.8],[48.6,181.8],[48.6,181.8],[48.6,181.8],[48.7,180.3],[48.8,178.8],[49.0,177.3],[49.4,175.9],[49.8,174.4],[50.4,173.0],[51.0,171.7],[51.7,170.3],[52.5,169.0],[53.4,167.8],[54.3,166.7],[55.4,165.6],[56.4,164.5],[57.6,163.6],[58.8,162.7],[60.1,161.9],[61.4,161.2],[62.8,160.6],[64.2,160.0],[65.7,159.6],[67.1,159.3],[68.6,159.0],[70.1,158.9],[71.6,158.8],[71.6,157.3],[71.6,155.8],[71.6,154.3],[71.6,152.8],[71.6,151.3],[71.6,149.8],[71.6,148.3],[71.6,146.8],[71.6,145.3],[71.6,143.8],[71.6,142.3],[71.6,140.8],[71.6,139.3],[71.6,137.8],[71.6,136.3],[71.6,134.8],[71.6,133.3],[71.6,131.8],[71.6,130.3],[71.6,128.8],[71.6,127.3],[71.6,125.8],[71.6,124.3],[71.6,122.8],[71.6,121.3],[71.6,119.8],[71.6,118.3],[71.6,116.8],[71.6,115.3],[71.6,113.8],[71.6,112.3],[71.6,110.8],[71.6,109.3],[71.6,107.8],[71.6,106.3],[71.6,104.8],[71.6,103.2],[71.6,101.8],[71.6,100.2],[71.6,98.8],[71.6,97.2],[71.6,95.8],[71.6,94.2],[71.6,92.7],[71.6,91.2],[71.6,89.7],[71.6,88.2],[71.6,86.7],[71.6,85.2],[71.6,83.7],[71.6,82.2],[71.6,80.7],[71.6,79.2],[71.6,77.7],[71.6,76.2],[71.6,74.7],[71.6,73.2],[71.6,71.7],[71.6,70.2],[71.6,68.7],[71.6,67.2],[71.6,65.7],[71.6,64.2],[71.6,62.7],[71.6,61.2],[71.6,59.7],[71.6,58.2],[71.6,56.7],[71.6,55.2],[71.6,53.7],[71.6,52.2],[71.6,50.7],[71.6,49.2],[71.6,47.7],[71.6,46.2],[71.6,44.7],[71.6,43.2],[71.6,41.7],[71.6,40.2],[71.6,38.7],[71.6,37.2],[71.6,35.7],[71.6,34.2],[71.6,32.7],[71.6,31.2],[71.6,29.7],[71.6,28.2],[71.6,26.7],[71.6,25.2],[71.6,23.7],[71.6,22.2],[71.6,20.7],[71.6,19.2],[71.6,17.7],[71.6,16.1],[71.6,14.7],[71.6,13.2],[71.6,11.7],[71.6,10.2],[71.6,8.7],[71.6,7.1],[71.6,5.6],[71.6,4.1],[71.6,2.6],[71.6,1.1],[71.6,-0.4],[71.6,-1.9],[71.6,-3.4],[71.6,-4.9],[71.6,-6.4],[71.6,-7.9],[71.6,-9.4],[71.6,-10.9],[71.6,-12.4],[71.6,-13.9],[71.6,-15.4],[71.6,-16.9],[71.6,-18.4],[71.6,-19.9],[71.6,-21.4],[71.6,-22.9],[71.6,-24.4],[71.6,-25.9],[71.6,-27.4],[71.6,-28.9],[71.6,-30.4],[71.6,-31.9],[71.6,-33.4],[71.6,-34.9],[71.6,-36.4],[71.6,-37.9],[71.6,-39.4],[71.6,-40.9],[71.6,-42.4],[71.6,-43.9],[71.6,-45.4],[71.6,-46.9],[71.6,-48.4],[71.6,-49.9],[71.6,-51.4],[71.6,-52.9],[71.6,-54.4],[71.6,-55.9],[71.6,-57.4],[71.6,-58.9],[71.6,-60.4],[71.6,-61.9],[71.6,-63.4],[71.6,-64.9],[71.6,-66.4],[71.6,-67.9],[71.6,-69.4],[71.6,-71.0],[71.6,-72.5],[71.6,-74.0],[71.6,-75.5],[71.6,-77.0],[71.6,-78.5],[71.6,-80.0],[71.6,-81.5],[71.6,-83.0],[71.6,-84.5],[71.6,-86.0],[71.6,-87.5],[71.6,-89.0],[71.6,-90.5],[71.6,-92.0],[71.6,-93.5],[71.6,-95.0],[71.6,-96.5],[71.6,-98.0],[71.6,-99.5],[71.6,-101.0],[71.6,-102.5],[71.6,-104.0],[71.6,-105.5],[71.6,-107.0],[71.6,-108.5],[71.6,-110.0],[71.6,-111.5],[71.6,-113.0],[71.6,-114.5],[71.6,-116.0],[71.6,-117.5],[71.6,-119.0],[71.6,-120.5],[71.6,-122.0],[71.6,-123.5],[71.6,-125.0],[71.6,-126.5],[71.6,-128.0],[71.6,-129.5],[71.6,-131.0],[71.6,-132.5],[71.6,-134.0],[71.6,-135.5],[71.6,-137.0],[71.6,-138.5],[71.6,-140.0],[71.6,-141.5],[71.6,-143.0],[71.6,-144.5],[73.1,-144.4],[74.6,-144.4],[76.1,-144.5],[77.6,-144.6],[79.1,-144.9],[80.5,-145.2],[82.0,-145.7],[83.4,-146.2],[84.8,-146.8],[86.1,-147.4],[87.4,-148.2],[88.6,-149.0],[89.8,-149.9],[91.0,-150.9],[92.0,-152.0],[93.1,-153.1],[94.0,-154.2],[94.9,-155.5],[95.7,-156.7],[96.4,-158.0],[97.0,-159.4],[97.6,-160.8],[98.1,-162.2],[98.5,-163.7],[98.8,-165.1],[99.0,-166.6],[99.1,-168.1],[99.1,-169.6],[99.1,-171.1],[98.9,-172.6],[98.7,-174.1],[98.4,-175.6],[98.0,-177.0],[97.5,-178.4],[96.9,-179.8],[96.2,-181.1],[95.5,-182.4],[94.7,-183.7],[93.8,-184.9],[92.8,-186.1],[91.8,-187.1],[90.7,-188.2],[89.5,-189.1],[88.3,-190.0],[87.0,-190.8],[85.7,-191.6],[84.4,-192.2],[83.0,-192.8],[81.6,-193.3],[80.1,-193.7],[78.7,-194.0],[77.2,-194.2],[75.7,-194.4],[74.2,-194.4],[72.7,-194.4],[71.2,-194.2],[69.7,-194.0],[68.2,-193.7],[66.8,-193.3],[65.4,-192.8],[64.0,-192.2],[62.6,-191.6],[61.3,-190.9],[60.1,-190.1],[58.9,-189.2],[57.7,-188.2],[56.6,-187.2],[55.5,-186.1],[54.6,-185.0],[53.7,-183.8],[52.9,-182.5],[52.1,-181.2],[51.4,-179.9],[50.9,-178.5],[50.4,-177.1],[49.9,-175.7],[49.6,-174.2],[49.4,-172.7],[49.2,-171.2],[49.1,-169.7],[49.2,-168.2],[49.3,-166.7],[49.5,-165.2],[49.8,-163.8],[50.2,-162.3],[50.6,-160.9],[51.2,-159.5],[51.8,-158.1],[52.5,-156.8]],"roundabout":[74.13562293488772,-169.4034542520009,25.0],"statueR":23.0,"xs":71.60884203394143,"finishY":-29.89456881092194,"landmarks":{"reservoir":[[-109.57194978437866,11.304709250998041],[16.23499784441021,-28.935088802386552],[23.12088774979408,-57.59118901282923],[-18.3584728941051,-94.0903780322218],[-75.00451762462774,-125.18904910732769],[-108.9382310940658,-124.49913594316996],[-137.1264700371383,-91.67568195766971],[-148.0028956634129,-42.23032781952934],[-131.57928993376527,-2.5059059811049877]],"museum":[[121.60884203394143,-67.89456881092194],[169.60884203394141,-67.89456881092194],[169.60884203394141,8.105431189078061],[121.60884203394143,8.105431189078061]],"conservatory":[[27.60884203394143,227.81878479057295],[115.60884203394143,227.81878479057295],[115.60884203394143,257.818784790573],[27.60884203394143,257.818784790573]],"tower":[74.13562293488772,-169.4034542520009],"statue":[71.60884203394143,181.81878479057295],"finish":[71.60884203394143,-29.89456881092194]},"samples":[[79.3,127.8,133.4],[77.7,121.2,133.5],[76.3,114.6,133.7],[75.0,107.9,133.8],[73.4,101.3,133.9],[71.6,94.7,134.0],[69.7,88.2,134.0],[68.1,81.6,134.0],[66.9,74.9,134.1],[66.1,68.2,134.2],[65.2,61.4,134.2],[64.5,54.7,134.3],[64.1,47.9,134.4],[64.2,41.1,134.6],[64.7,34.3,134.7],[65.1,27.6,134.9],[65.5,20.8,135.2],[65.7,14.0,135.2],[66.1,7.2,135.2],[66.7,0.4,135.3],[67.7,-6.3,135.5],[69.0,-13.0,135.6],[70.5,-19.6,135.7],[71.8,-26.3,135.8],[72.8,-33.0,135.8],[73.6,-39.7,135.9],[74.4,-46.5,136.0],[75.1,-53.2,136.0],[75.8,-60.0,136.0],[76.5,-66.8,136.0],[77.0,-73.5,136.0],[77.5,-80.3,136.0],[77.8,-87.1,136.0],[78.1,-93.9,136.0],[78.4,-100.7,136.2],[78.7,-107.5,136.4],[79.3,-114.2,136.6],[80.5,-120.9,136.6],[82.3,-127.4,136.6],[85.0,-133.7,136.6],[88.1,-139.7,136.5],[91.2,-145.8,136.4],[93.8,-152.0,136.3],[95.6,-158.6,136.2],[95.9,-165.3,136.2],[94.3,-171.9,136.4],[91.0,-177.9,136.4],[85.5,-181.8,136.6],[79.0,-182.9,136.6],[72.4,-181.9,136.5],[66.2,-179.2,136.4],[61.0,-174.9,136.4],[56.5,-169.8,136.4],[52.6,-164.2,136.4],[49.0,-158.5,136.2],[45.1,-152.9,136.0],[41.1,-147.4,135.7],[36.6,-142.3,135.5],[31.3,-138.1,134.9],[25.5,-134.8,134.2],[18.9,-132.9,133.5],[12.2,-132.6,132.9],[5.4,-132.7,132.3],[-1.3,-133.5,131.8],[-8.1,-134.5,131.2],[-14.7,-135.8,130.8],[-21.4,-137.1,130.3],[-28.1,-138.3,130.0],[-34.8,-139.5,129.7],[-41.5,-140.2,129.3],[-48.3,-140.8,129.0],[-55.1,-141.2,128.7],[-61.9,-141.2,128.4],[-68.7,-141.2,128.1],[-75.5,-140.9,127.7],[-82.2,-140.4,127.4],[-89.0,-139.8,127.0],[-95.7,-138.6,126.6],[-102.4,-137.4,126.2],[-109.0,-135.8,125.7],[-115.6,-134.0,125.1],[-122.1,-132.2,124.6],[-128.5,-130.0,124.1],[-135.0,-127.8,123.6],[-141.2,-125.2,123.1],[-147.4,-122.3,122.6],[-153.2,-118.9,122.1],[-157.9,-114.0,121.7],[-162.6,-109.1,121.3],[-166.1,-103.4,120.9],[-169.4,-97.4,120.6],[-172.6,-91.4,120.2],[-175.5,-85.3,120.0],[-178.4,-79.1,119.8],[-181.3,-73.0,119.6],[-183.3,-66.5,119.3],[-185.2,-60.0,119.1],[-187.0,-53.4,118.8],[-187.5,-46.7,118.5],[-188.0,-39.9,118.3],[-187.9,-33.1,118.1],[-187.1,-26.4,117.8],[-186.1,-19.7,117.5],[-184.3,-13.1,117.3],[-182.5,-6.6,117.0],[-180.2,-0.2,116.8],[-177.9,6.2,116.7],[-175.3,12.5,116.5],[-172.3,18.6,116.3],[-169.3,24.7,116.0],[-165.1,30.1,115.9],[-160.8,35.3,115.7],[-156.3,40.4,115.6],[-151.5,45.2,115.5],[-146.7,50.0,115.4],[-141.9,54.8,115.5],[-137.1,59.7,115.7],[-132.4,64.5,115.9],[-127.7,69.5,116.0],[-123.1,74.4,116.2],[-119.0,79.9,116.5],[-114.9,85.3,116.8],[-110.8,90.7,117.1],[-106.8,96.2,117.5],[-102.3,101.3,117.9],[-97.6,106.2,118.3],[-92.3,110.4,118.8],[-86.8,114.4,119.4],[-81.1,118.1,119.8],[-75.4,121.8,120.3],[-69.7,125.6,120.6],[-64.2,129.5,121.1],[-58.7,133.5,121.6],[-53.4,137.8,122.1],[-48.2,142.2,122.6],[-43.1,146.7,123.0],[-38.3,151.4,123.6],[-33.3,156.1,124.1],[-28.2,160.5,124.7],[-22.8,164.7,125.2],[-17.1,168.4,125.6],[-11.3,171.9,126.0],[-5.4,175.3,126.5],[0.6,178.5,127.0],[7.0,180.8,127.4],[13.6,181.9,127.9],[20.4,182.3,128.4],[27.2,182.3,129.0],[34.0,182.2,129.6],[40.7,181.4,130.1],[47.4,179.9,130.6],[53.9,178.1,131.0],[60.3,175.8,131.2],[66.6,173.1,131.6],[71.9,168.9,131.8],[76.1,163.7,131.9],[78.7,157.5,132.1],[79.6,150.8,132.3],[79.2,144.0,132.5],[78.0,137.3,132.6]],"length_m":1117.0923258071105};
+const canvas = document.getElementById('map'); let ctx = null;
+const RD = D.road, LM = D.landmarks, [RBX, RBY, RBR] = D.roundabout, XS = D.xs, FINY = D.finishY;
+const SAMP = D.samples;
+
+// ---------- palette
+const C = {
+  grassHi: [150, 205, 112], grassLo: [84, 150, 74],
+  asphalt: '#3d4250', asphaltHi: '#474c5b', casing: '#f4efe3', dash: 'rgba(255,255,255,.55)',
+  waterA: '#6cc0dc', waterB: '#3d92b6', rim: '#e3ddcf', rimSide: '#b9b1a0',
+  soilA: '#9b6a42', soilB: '#7a5233', rock: '#6d6a72', lip: '#5f9d4b',
+  stone: '#e9dcbc', stoneS: '#cdbb92', stoneW: '#b8a57d',
+  brickA: '#cf6a4d', brickB: '#a3432d', brickC: '#7f3121', roof: '#2e3a4c',
+  glass: '#dff3f7', glassS: '#a7d6e5', glassW: '#86c2d7',
+  canopy: ['#3f8f45', '#4d9e4c', '#5aab55'], canopyHi: 'rgba(255,255,255,.18)', conifer: '#2f7440',
+  shadow: 'rgba(20,40,20,.22)', ink: '#1b2233'
+};
+
+// ---------- extent: around the course, the conservatory and the museum
+const T = 12.5;
+const ax = RD.map(p => p[0]).concat(LM.museum.map(p => p[0]), LM.conservatory.map(p => p[0]));
+const ay = RD.map(p => p[1]).concat(LM.museum.map(p => p[1]), LM.conservatory.map(p => p[1]));
+const XMIN = Math.floor((Math.min(...ax) - 22) / T) * T, XMAX = Math.ceil((Math.max(...ax) + 16) / T) * T;
+const YMIN = Math.floor((Math.min(...ay) - 20) / T) * T, YMAX = Math.ceil((Math.max(...ay) + 14) / T) * T;
+const COLS = Math.round((YMAX - YMIN) / T), ROWS = Math.round((XMAX - XMIN) / T);
+const TW = 40, TH = 20, VEX = 5.5, BASE = 112, BOTTOM = 106;
+const PAD = 30, TOPPAD = 120;
+const OX = ROWS * TW / 2 + PAD, OY = TOPPAD;
+const W = Math.round((COLS + ROWS) * TW / 2 + PAD * 2);
+const H = Math.round(OY + (COLS + ROWS) * TH / 2 + (BASE - BOTTOM) * VEX + 60);
+
+
+const toG = (x, y) => [(YMAX - y) / T, (XMAX - x) / T];
+const scr = (gx, gy, z) => [OX + (gx - gy) * TW / 2, OY + (gx + gy) * TH / 2 - (z - BASE) * VEX];
+// heightmap
+const hv = [];
+for (let i = 0; i <= COLS; i++) { hv[i] = []; for (let j = 0; j <= ROWS; j++) {
+  const wx = XMAX - j * T, wy = YMAX - i * T; let s = 0, w = 0;
+  SAMP.forEach(([x, y, e]) => { const k = 1 / ((x - wx) ** 2 + (y - wy) ** 2 + 400) ** 1.5; s += k * e; w += k; });
+  hv[i][j] = s / w; } }
+function hAt(x, y) {
+  const [gx, gy] = toG(x, y);
+  const i = Math.max(0, Math.min(COLS - 1, Math.floor(gx))), j = Math.max(0, Math.min(ROWS - 1, Math.floor(gy)));
+  const fx = Math.min(1, Math.max(0, gx - i)), fy = Math.min(1, Math.max(0, gy - j));
+  const a = hv[i][j] * (1 - fx) + hv[i + 1][j] * fx, b = hv[i][j + 1] * (1 - fx) + hv[i + 1][j + 1] * fx;
+  return a * (1 - fy) + b * fy;
+}
+const P = (x, y, dz = 0) => { const [gx, gy] = toG(x, y); return scr(gx, gy, hAt(x, y) + dz); };
+const PZ = (x, y, z) => { const [gx, gy] = toG(x, y); return scr(gx, gy, z); };
+const depthOf = (x, y) => { const [gx, gy] = toG(x, y); return gx + gy; };
+const shadeHex = (hex, f) => { const n = parseInt(hex.slice(1), 16); return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))))})`; };
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`;
+function poly(pts, fill, stroke, lw) {
+  ctx.beginPath(); pts.forEach(([a, b], k) => k ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+}
+const ring = (x, y, r, dz = 0.2, n = 64) => { const p = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; p.push(P(x + Math.cos(a) * r, y + Math.sin(a) * r, dz)); } return p; };
+
+// ---------- ground
+function ground() {
+  // soft drop shadow under the block
+  const c1 = scr(COLS, ROWS, BOTTOM), c2 = scr(COLS, 0, BOTTOM), c3 = scr(0, ROWS, BOTTOM);
+  ctx.save(); ctx.filter = 'blur(18px)'; ctx.fillStyle = 'rgba(20,50,70,.22)';
+  poly([[c3[0], c3[1] + 10], [c1[0], c1[1] + 22], [c2[0], c2[1] + 10], [ (c2[0]+c3[0])/2, (c2[1]+c3[1])/2 + 10 ]]); ctx.restore();
+  // cut faces first (front edges), then the surface
+  for (let j = 0; j < ROWS; j++) { const i = COLS; face(scr(i, j, hv[i][j]), scr(i, j + 1, hv[i][j + 1]), scr(i, j, BOTTOM), scr(i, j + 1, BOTTOM), false); }
+  for (let i = 0; i < COLS; i++) { const j = ROWS; face(scr(i, j, hv[i][j]), scr(i + 1, j, hv[i + 1][j]), scr(i, j, BOTTOM), scr(i + 1, j, BOTTOM), true); }
+  for (let s = 0; s < COLS + ROWS; s++) for (let i = 0; i < COLS; i++) {
+    const j = s - i; if (j < 0 || j >= ROWS) continue;
+    const z00 = hv[i][j], z10 = hv[i + 1][j], z11 = hv[i + 1][j + 1], z01 = hv[i][j + 1];
+    // normal from height gradient (world meters), light from the north-west and above
+    const dzdgx = ((z10 + z11) - (z00 + z01)) / 2 / T, dzdgy = ((z01 + z11) - (z00 + z10)) / 2 / T;
+    const nx = -dzdgx * 2.2, ny = -dzdgy * 2.2, nz = 1, nl = Math.hypot(nx, ny, nz);
+    const lx = -0.55, ly = 0.35, lz = 0.76;     // light comes from small gx (north)
+    const lam = (nx * lx + ny * ly + nz * lz) / nl;
+    const avg = (z00 + z10 + z11 + z01) / 4;
+    const t = Math.max(0, Math.min(1, (avg - 114) / 24));
+    const base = C.grassLo.map((v, k) => v + (C.grassHi[k] - v) * (0.25 + t * 0.6));
+    const nz_ = (Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1;
+    const f = 0.72 + lam * 0.36;
+    const chk = (Math.floor(i / 2) + Math.floor(j / 2)) % 2 ? 1 : 0.94;
+    const col = `rgb(${base.map(v => Math.max(0, Math.min(255, Math.round(v * f * chk))))})`;
+    const q = [scr(i, j, z00), scr(i + 1, j, z10), scr(i + 1, j + 1, z11), scr(i, j + 1, z01)];
+    poly(q, col, col, 0.6);
+  }
+}
+function face(p, q, pb, qb, west) {
+  const g = ctx.createLinearGradient(0, Math.min(p[1], q[1]), 0, Math.max(pb[1], qb[1]));
+  g.addColorStop(0, west ? C.soilA : '#8b5d39'); g.addColorStop(1, west ? C.soilB : '#6a4529');
+  poly([p, q, qb, pb], g, g, 0.6);
+  poly([p, q, [q[0], q[1] + 5], [p[0], p[1] + 5]], C.lip, C.lip, 0.6);
+  poly([[pb[0], pb[1] - 9], [qb[0], qb[1] - 9], qb, pb], west ? '#77737c' : '#615e67', west ? '#77737c' : '#615e67', 0.6);
+}
+
+// ---------- paths: ribbon drawing in world space
+function ribbonQuads(pts, hw, closed) {
+  const n = pts.length, out = [];
+  const nrm = i => {
+    const a = closed ? pts[(i - 1 + n) % n] : pts[Math.max(0, i - 1)], b = closed ? pts[(i + 1) % n] : pts[Math.min(n - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    return [-dy / L, dx / L];
+  };
+  const L = [], R = [];
+  for (let i = 0; i < n; i++) { const [nx, ny] = nrm(i), [x, y] = pts[i]; L.push(P(x + nx * hw, y + ny * hw, 0.2)); R.push(P(x - nx * hw, y - ny * hw, 0.2)); }
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const k = (i + 1) % n; out.push([L[i], L[k], R[k], R[i]]); }
+  return out;
+}
+function fillQuads(qs, col) { ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.lineJoin = 'round';
+  ctx.beginPath(); qs.forEach(q => { ctx.moveTo(...q[0]); q.slice(1).forEach(p => ctx.lineTo(...p)); ctx.closePath(); }); ctx.fill(); ctx.stroke(); }
+const circlePts = (x, y, r, n = 96) => Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
+
+const HW = 10.2;                      // half road width, meters
+const STATUE = LM.statue;
+function coursePieces() {
+  const n = RD.length, cuts = [];
+  for (let i = 0; i < n; i++) {
+    const a = RD[(i - 1 + n) % n], b = RD[i], c = RD[(i + 1) % n];
+    const t1 = Math.atan2(b[1] - a[1], b[0] - a[0]), t2 = Math.atan2(c[1] - b[1], c[0] - b[0]);
+    let d = Math.abs(t2 - t1); if (d > Math.PI) d = 2 * Math.PI - d;
+    if (d > 0.5) cuts.push(i);
+  }
+  if (!cuts.length) return [[RD, true]];
+  const pieces = [];
+  for (let k = 0; k < cuts.length; k++) {
+    const s = cuts[k], e = cuts[(k + 1) % cuts.length], seg = [];
+    for (let i = s; ; i = (i + 1) % n) { seg.push(RD[i]); if (i === e) break; }
+    if (seg.length > 1) pieces.push([seg, false]);
+  }
+  return pieces;
+}
+function roads() {
+  const PIECES = coursePieces();
+  const shapes = [
+    ...PIECES,
+    [circlePts(RBX, RBY, RBR), true],
+    [circlePts(STATUE[0], STATUE[1], D.statueR), true],
+  ];
+  // casing for everything, then asphalt for everything: joins merge cleanly
+  shapes.forEach(([p, c]) => fillQuads(ribbonQuads(p, HW + 1.3, c), C.casing));
+  shapes.forEach(([p, c]) => fillQuads(ribbonQuads(p, HW, c), C.asphalt));
+  // lighter crown down the middle of the course
+  PIECES.forEach(([p]) => fillQuads(ribbonQuads(p, HW * 0.55, false), C.asphaltHi));
+  // islands
+  poly(ring(RBX, RBY, RBR - HW - 1.3, 0.3), '#6fb35c', C.casing, 2);
+  poly(ring(STATUE[0], STATUE[1], D.statueR - HW - 1.3, 0.3), '#6fb35c', C.casing, 2);
+  // dashed centre line on the course
+  ctx.setLineDash([6, 7]); ctx.strokeStyle = C.dash; ctx.lineWidth = 1.3; ctx.lineCap = 'butt';
+  ctx.beginPath(); RD.forEach(([x, y], k) => { const p = P(x, y, 0.3); k ? ctx.lineTo(...p) : ctx.moveTo(...p); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+  // finish line: chequered band across the straight
+  const cells = 8, w = HW * 2 / cells;
+  for (let r = 0; r < 2; r++) for (let k = 0; k < cells; k++) {
+    const x0 = XS - HW + k * w, y0 = FINY + r * 1.6 - 1.6;
+    poly([P(x0, y0, 0.35), P(x0 + w, y0, 0.35), P(x0 + w, y0 + 1.6, 0.35), P(x0, y0 + 1.6, 0.35)], (k + r) % 2 ? '#ffffff' : C.ink);
+  }
+}
+
+// ---------- reservoir
+function smoothClosed(pts, n) { for (let it = 0; it < n; it++) { const o = []; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; o.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); } pts = o; } return pts; }
+// reservoir outline: the real teardrop, pulled in locally wherever it would crowd the road or the beer garden
+let RES_SHAPE = null;
+function reservoirShape() {
+  if (RES_SHAPE) return RES_SHAPE;
+  const base = smoothClosed(LM.reservoir, 3), [cx, cy] = cen(base);
+  const NEED = HW + 1.3 + 9;                         // road edge + rim + footpath + a little grass
+  const bgPad = 9, bx0 = Math.min(...BG.map(p => p[0])) - bgPad, bx1 = Math.max(...BG.map(p => p[0])) + bgPad,
+        by0 = Math.min(...BG.map(p => p[1])) - bgPad, by1 = Math.max(...BG.map(p => p[1])) + bgPad;
+  const roadDist = (x, y) => { let m = 1e9; for (const p of RD) m = Math.min(m, Math.hypot(p[0] - x, p[1] - y)); return m; };
+  const inBG = (x, y) => x > bx0 && x < bx1 && y > by0 && y < by1;
+  const ok = (x, y, slack) => roadDist(x, y) >= NEED - slack && !inBG(x, y);
+  // how far each outline point must be pulled toward the centre
+  const need = base.map(([x, y]) => { let k = 0.97; for (; k > 0.3; k -= 0.005) if (ok(cx + (x - cx) * k, cy + (y - cy) * k, 0)) break; return k; });
+  const n = need.length, W = Math.round(n / 9);
+  // spread the deepest pull over neighbours, then blur, so the edge eases in instead of denting
+  let k = need.map((_, i) => { let m = 1; for (let d = -W; d <= W; d++) m = Math.min(m, need[(i + d + n) % n]); return m; });
+  for (let it = 0; it < 12; it++) k = k.map((v, i) => (k[(i - 1 + n) % n] + 2 * v + k[(i + 1) % n]) / 4);
+  k = k.map((v, i) => Math.min(v, need[i]));
+  for (let it = 0; it < 3; it++) k = k.map((v, i) => Math.min(need[i], (k[(i - 1 + n) % n] + 2 * v + k[(i + 1) % n]) / 4));
+  const pts = base.map(([x, y], i) => [cx + (x - cx) * k[i], cy + (y - cy) * k[i]]);
+  return (RES_SHAPE = { pts, cx, cy });
+}
+// offset an outline outward from its centroid by d meters
+const outset = (pts, cx, cy, d) => pts.map(([x, y]) => { const L = Math.hypot(x - cx, y - cy) || 1; return [x + (x - cx) / L * d, y + (y - cy) / L * d]; });
+function reservoir() {
+  const { pts: sm, cx, cy } = reservoirShape();
+  poly(outset(sm, cx, cy, 2.2).map(([x, y]) => P(x, y, 0.2)), '#d9d2c1');
+  poly(sm.map(([x, y]) => P(x, y, 0.4)), C.rim);
+  const inner = outset(sm, cx, cy, -2.2);
+  poly(inner.map(([x, y]) => P(x, y, 0.4)), C.rimSide);
+  const ip = inner.map(([x, y]) => P(x, y, -0.8));
+  const ys = ip.map(p => p[1]);
+  const g = ctx.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys));
+  g.addColorStop(0, C.waterA); g.addColorStop(1, C.waterB);
+  poly(ip, g);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  [[-20, 8, 14], [2, -4, 18], [-30, -14, 10], [10, 14, 9]].forEach(([dx, dy, l]) => { const a = P(cx + dx, cy + dy, -0.8), b = P(cx + dx + l, cy + dy, -0.8); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); });
+}
+
+// ---------- objects (depth sorted)
+const objects = [];
+function extrude(pts, hm, top, faceX, faceY, z) {
+  z = z ?? Math.min(...pts.map(p => hAt(p[0], p[1])));
+  const n = pts.length, area = pts.reduce((s, p, i) => { const q = pts[(i + 1) % n]; return s + (p[0] * q[1] - q[0] * p[1]); }, 0);
+  const faces = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    let nx = b[1] - a[1], ny = -(b[0] - a[0]); if (area < 0) { nx = -nx; ny = -ny; }
+    const L = Math.hypot(nx, ny); nx /= L; ny /= L;
+    if (-nx - ny <= 0.001) continue;          // viewer sits toward -x, -y
+    faces.push({ a, b, nx, ny, d: depthOf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) });
+  }
+  const auto = faceX === 'auto', edge = auto ? shadeHex(top, 0.62) : null;
+  faces.sort((p, q) => p.d - q.d).forEach(f => {
+    const lit = 0.5 + 0.5 * (-f.nx * 0.2 + -f.ny * 0.9);  // south faces brighter than west faces
+    const col = auto ? shadeHex(top, 0.76 + 0.17 * Math.max(0, -f.ny) - 0.03 * Math.max(0, -f.nx)) : (lit > 0.55 ? faceY : faceX);
+    poly([PZ(f.a[0], f.a[1], z), PZ(f.b[0], f.b[1], z), PZ(f.b[0], f.b[1], z + hm), PZ(f.a[0], f.a[1], z + hm)], col, edge, 0.8);
+  });
+  poly(pts.map(([x, y]) => PZ(x, y, z + hm)), top, edge, 0.8);
+  return { z, faces };
+}
+let NOSHADOW = false;
+function groundShadow(pts, hm) {
+  if (NOSHADOW) return;
+  const off = hm * 0.55;
+  const z = Math.min(...pts.map(p => hAt(p[0], p[1])));
+  ctx.save(); ctx.filter = 'blur(2px)';
+  poly(pts.map(([x, y]) => PZ(x - off * 0.2, y - off, z + 0.1)), C.shadow);
+  ctx.restore();
+}
+const absBox = (pts, zlo, zhi) => { const z0 = Math.min(...pts.map(p => hAt(...p))); const s = []; pts.forEach(([x, y]) => { s.push(PZ(x, y, z0 + zlo), PZ(x, y, z0 + zhi)); }); return [Math.min(...s.map(p => p[0])), Math.min(...s.map(p => p[1])), Math.max(...s.map(p => p[0])), Math.max(...s.map(p => p[1]))]; };
+const anchorBox = (x, y, w, hgt) => { const [sx, sy] = P(x, y); return [sx - w, sy - hgt, sx + w, sy + 6]; };
+const cen = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+
+// local frame for a footprint quad: u along pts[0]->pts[1], v across
+function frameOf(pts, scale) {
+  const [cx, cy] = cen(pts);
+  const ax = pts[1][0] - pts[0][0], ay = pts[1][1] - pts[0][1], L = Math.hypot(ax, ay);
+  const u = [ax / L, ay / L], v = [-u[1], u[0]];
+  const D = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
+  const at = (a, b) => [cx + u[0] * a + v[0] * b, cy + u[1] * a + v[1] * b];
+  return { cx, cy, u, v, A: L / 2 * scale, B: D / 2 * scale, at };
+}
+const rectF = (F, a0, a1, b0, b1) => [F.at(a0, b0), F.at(a1, b0), F.at(a1, b1), F.at(a0, b1)];
+function gable(F, a0, a1, b0, b1, z, hr, slopeA, slopeB, gableCol, mull) {
+  const bm = (b0 + b1) / 2;
+  const sides = [
+    { pts: [PZ(...F.at(a0, b0), z), PZ(...F.at(a1, b0), z), PZ(...F.at(a1, bm), z + hr), PZ(...F.at(a0, bm), z + hr)], vis: (F.v[0] + F.v[1]) > 0 },
+    { pts: [PZ(...F.at(a0, b1), z), PZ(...F.at(a1, b1), z), PZ(...F.at(a1, bm), z + hr), PZ(...F.at(a0, bm), z + hr)], vis: (F.v[0] + F.v[1]) < 0 },
+  ].sort((p, q) => p.vis - q.vis);
+  sides.forEach(s => { poly(s.pts, s.vis ? slopeA : slopeB);
+    if (mull) { ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 0.8; const n = Math.round((a1 - a0) / 3);
+      for (let k = 1; k < n; k++) { const t = k / n, p = [s.pts[0][0] + (s.pts[1][0] - s.pts[0][0]) * t, s.pts[0][1] + (s.pts[1][1] - s.pts[0][1]) * t], q = [s.pts[3][0] + (s.pts[2][0] - s.pts[3][0]) * t, s.pts[3][1] + (s.pts[2][1] - s.pts[3][1]) * t]; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } } });
+  // gable end facing the viewer
+  const endA = (F.u[0] + F.u[1]) > 0 ? a0 : a1;
+  poly([PZ(...F.at(endA, b0), z), PZ(...F.at(endA, b1), z), PZ(...F.at(endA, bm), z + hr)], gableCol);
+}
+function mullions(face, z, h, step, col) {
+  const L = Math.hypot(face.b[0] - face.a[0], face.b[1] - face.a[1]), n = Math.max(1, Math.round(L / step));
+  ctx.strokeStyle = col; ctx.lineWidth = 0.9;
+  for (let k = 1; k < n; k++) { const t = k / n, x = face.a[0] + (face.b[0] - face.a[0]) * t, y = face.a[1] + (face.b[1] - face.a[1]) * t; const p = PZ(x, y, z), q = PZ(x, y, z + h); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); }
+}
+
+// Seattle Asian Art Museum: one Art Deco sandstone block squared to the road, raised centre, entrance facing the course
+const MUS = LM.museum;
+objects.push({ d: Math.max(...MUS.map(p => depthOf(...p))) - 4, box: () => absBox(MUS, 0, 16), draw() {
+  const [x0, y0] = MUS[0], [x1, y1] = MUS[2], ym = (y0 + y1) / 2;
+  groundShadow(MUS, 11);
+  const z0 = Math.min(...MUS.map(p => hAt(...p)));
+  // entrance steps, flat on the ground in front of the west wall
+  poly([PZ(x0 - 5, ym - 6, z0 + 0.1), PZ(x0, ym - 6, z0 + 0.1), PZ(x0, ym + 6, z0 + 0.1), PZ(x0 - 5, ym + 6, z0 + 0.1)], '#e6dcc2', shadeHex('#e6dcc2', 0.75), 0.8);
+  const main = extrude(MUS, 10, '#eee2c4', 'auto', null, z0);
+  main.faces.forEach(f => mullions(f, z0 + 1.2, 7.6, 4.6, 'rgba(110,85,45,.22)'));
+  // raised centre, inset on all sides
+  const c = extrude([[x0 + 7, ym - 13], [x1 - 12, ym - 13], [x1 - 12, ym + 13], [x0 + 7, ym + 13]], 5, '#f5ead0', 'auto', null, z0 + 10);
+  c.faces.forEach(f => mullions(f, z0 + 10.6, 3.8, 3.2, 'rgba(110,85,45,.2)'));
+  poly([PZ(x0 + 16, ym - 5, z0 + 15.05), PZ(x1 - 20, ym - 5, z0 + 15.05), PZ(x1 - 20, ym + 5, z0 + 15.05), PZ(x0 + 16, ym + 5, z0 + 15.05)], '#a9d3e0', '#ffffff', 1);
+  // recessed bronze doorway on the west wall
+  const Q = (y, zz) => PZ(x0, y, z0 + zz);
+  poly([Q(ym - 4, 0.8), Q(ym + 4, 0.8), Q(ym + 4, 8.6), Q(ym - 4, 8.6)], '#6a5233', shadeHex('#6a5233', 0.7), 0.8);
+  [-2.6, 0, 2.6].forEach(d => poly([Q(ym + d - 1.1, 1), Q(ym + d + 1.1, 1), Q(ym + d + 1.1, 6.4), Q(ym + d - 1.1, 6.4)], '#c19446'));
+  poly([Q(ym - 4, 7.2), Q(ym + 4, 7.2), Q(ym + 4, 8.6), Q(ym - 4, 8.6)], '#8a6b40');
+}});
+
+// Volunteer Park Conservatory: domed palm house with two gabled glass wings
+const CON = LM.conservatory, CF = frameOf(CON, 1.0);
+objects.push({ d: Math.max(...rectF(CF, -CF.A, CF.A, -CF.B, CF.B).map(p => depthOf(...p))) - 2, box: () => [...absBox(rectF(CF, -CF.A, CF.A, -CF.B, CF.B), 0, 12).slice(0, 1), absBox(rectF(CF, -CF.A, CF.A, -CF.B, CF.B), 0, 12)[1] - 40, ...absBox(rectF(CF, -CF.A, CF.A, -CF.B, CF.B), 0, 12).slice(2)], draw() {
+  const A = CF.A, B = CF.B;
+  const foot = rectF(CF, -A, A, -B * 0.6, B * 0.6);
+  groundShadow(foot, 7);
+  const z0 = Math.min(...foot.map(p => hAt(...p)));
+  extrude(rectF(CF, -A - 1, A + 1, -B * 0.6 - 1, B * 0.6 + 1), 0.8, '#ece6d8', '#c9c1b0', '#d8d0bf', z0);
+  const wing = (a0, a1) => {
+    const w = extrude(rectF(CF, a0, a1, -B * 0.5, B * 0.5), 4.5, C.glass, C.glassW, C.glassS, z0 + 0.8);
+    w.faces.forEach(f => mullions(f, z0 + 0.8, 4.5, 2.4, 'rgba(255,255,255,.85)'));
+    gable(CF, a0, a1, -B * 0.5, B * 0.5, z0 + 5.3, 4.2, '#cfeaf2', '#b5dce8', '#c7e6ef', true);
+  };
+  // draw the far wing first
+  const near = (CF.u[0] + CF.u[1]) > 0 ? -1 : 1;
+  wing(near < 0 ? A * 0.28 : -A, near < 0 ? A : -A * 0.28);
+  // central palm house
+  const c = extrude(rectF(CF, -A * 0.28, A * 0.28, -B * 0.6, B * 0.6), 6.5, C.glass, C.glassW, C.glassS, z0 + 0.8);
+  c.faces.forEach(f => mullions(f, z0 + 0.8, 6.5, 2.2, 'rgba(255,255,255,.9)'));
+  const [tx, ty] = PZ(CF.cx, CF.cy, z0 + 7.3);
+  const rx = Math.min(A * 0.28, B * 0.6) * 2.2;
+  const g = ctx.createRadialGradient(tx - rx * 0.35, ty - rx * 0.6, 2, tx, ty - rx * 0.2, rx * 1.1);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#cfeaf2'); g.addColorStop(1, '#93c9dc');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(tx, ty, rx, rx * 0.95, 0, Math.PI, 0); ctx.ellipse(tx, ty, rx, rx * 0.5, 0, 0, Math.PI); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 0.9;
+  for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.ellipse(tx, ty, Math.abs(k) / 2.5 * rx + 0.01, rx * 0.95, 0, Math.PI, 0); ctx.stroke(); }
+  ctx.fillStyle = '#e9e4d6'; ctx.beginPath(); ctx.arc(tx, ty - rx * 0.95, 2.2, 0, 7); ctx.fill();
+  wing(near < 0 ? -A : A * 0.28, near < 0 ? -A * 0.28 : A);
+}});
+
+// Water tower: round brick tower, stone base, arched door, observation deck
+objects.push({ d: depthOf(RBX, RBY), box: () => anchorBox(RBX, RBY, 30, 150), draw() {
+  const z = hAt(RBX, RBY), r = 8.5, h = 13;
+  const [bx, by] = PZ(RBX, RBY, z), [tx, ty] = PZ(RBX, RBY, z + h);
+  const rx = r * Math.SQRT2 * TW / 2 / T, ry = rx / 2;
+  if (!NOSHADOW) { ctx.save(); ctx.filter = 'blur(2px)'; ctx.fillStyle = C.shadow; ctx.beginPath(); ctx.ellipse(bx - rx * 1.1, by + ry * 0.7, rx * 1.9, ry * 1.4, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  const cyl = (y0, y1, r1, c0, c1, c2) => {
+    const g = ctx.createLinearGradient(bx - r1, 0, bx + r1, 0); g.addColorStop(0, c0); g.addColorStop(0.45, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - r1, y1); ctx.lineTo(bx - r1, y0); ctx.ellipse(bx, y0, r1, r1 / 2, 0, Math.PI, 0, true); ctx.lineTo(bx + r1, y1); ctx.closePath(); ctx.fill();
+  };
+  // stone base
+  const baseTop = by - 2.2 * VEX;
+  cyl(by, baseTop, rx + 2.5, '#e2d9c7', '#c8bda8', '#a99e8a');
+  ctx.fillStyle = '#ebe3d2'; ctx.beginPath(); ctx.ellipse(bx, baseTop, rx + 2.5, (rx + 2.5) / 2, 0, 0, 7); ctx.fill();
+  // brick shaft
+  cyl(baseTop, ty, rx, C.brickA, C.brickB, C.brickC);
+  ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1;
+  for (let k = 1; k < 12; k++) { const yy = baseTop - (baseTop - ty) * k / 12; ctx.beginPath(); ctx.ellipse(bx, yy, rx, ry, 0, 0, Math.PI); ctx.stroke(); }
+  // arched door and spiral windows
+  ctx.fillStyle = '#3a2219'; ctx.beginPath(); ctx.moveTo(bx - 4, baseTop + 1); ctx.lineTo(bx - 4, baseTop - 9); ctx.arc(bx, baseTop - 9, 4, Math.PI, 0); ctx.lineTo(bx + 4, baseTop + 1); ctx.closePath(); ctx.fill();
+  [[-0.45, 0.32], [0.1, 0.5], [0.5, 0.68], [-0.2, 0.84]].forEach(([dx, f]) => { const yy = baseTop - (baseTop - ty) * f, xx = bx + dx * rx; ctx.beginPath(); ctx.moveTo(xx - 1.8, yy + 4); ctx.lineTo(xx - 1.8, yy - 2); ctx.arc(xx, yy - 2, 1.8, Math.PI, 0); ctx.lineTo(xx + 1.8, yy + 4); ctx.closePath(); ctx.fill(); });
+  // corbelled band and arcaded deck
+  ctx.fillStyle = '#e9dcc6'; ctx.beginPath(); ctx.ellipse(bx, ty, rx + 3, (rx + 3) / 2, 0, 0, 7); ctx.fill();
+  const deckH = 10;
+  cyl(ty, ty - deckH, rx + 1.5, '#efe5d4', '#dccdb4', '#bfae94');
+  ctx.fillStyle = '#4a2e22';
+  for (let k = -3; k <= 3; k++) { const xx = bx + (k / 3.4) * (rx + 1.5) * 0.95, w = 2.6 * Math.cos(k / 3.4 * 1.2); ctx.beginPath(); ctx.moveTo(xx - w, ty - 2); ctx.lineTo(xx - w, ty - deckH + 4); ctx.arc(xx, ty - deckH + 4, w, Math.PI, 0); ctx.lineTo(xx + w, ty - 2); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#efe5d4'; ctx.beginPath(); ctx.ellipse(bx, ty - deckH, rx + 3.5, (rx + 3.5) / 2, 0, 0, 7); ctx.fill();
+  // low conical roof
+  const rt = ty - deckH;
+  ctx.fillStyle = C.roof; ctx.beginPath(); ctx.moveTo(bx - rx - 5, rt - 1); ctx.quadraticCurveTo(bx - rx * 0.3, rt - 16, bx, rt - 26); ctx.quadraticCurveTo(bx + rx * 0.3, rt - 16, bx + rx + 5, rt - 1); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(bx, rt - 1, rx + 5, (rx + 5) / 2, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.moveTo(bx - rx - 3, rt - 2); ctx.quadraticCurveTo(bx - rx * 0.4, rt - 15, bx - 1, rt - 25); ctx.lineTo(bx - 4, rt - 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2a3442'; ctx.fillRect(bx - 0.8, rt - 32, 1.6, 7);
+}});
+// Statue on the north island
+objects.push({ d: depthOf(...STATUE), box: () => anchorBox(...STATUE, 10, 34), draw() {
+  const [sx, sy] = STATUE;
+  extrude([[sx - 2, sy - 2], [sx + 2, sy - 2], [sx + 2, sy + 2], [sx - 2, sy + 2]], 2.5, '#e3e0d8', '#bdb9b0', '#cfcbc2');
+  const [x, y] = P(sx, sy, 2.5);
+  ctx.fillStyle = '#4f6a5c'; ctx.beginPath(); ctx.roundRect(x - 2.5, y - 13, 5, 13, 1.5); ctx.fill(); ctx.beginPath(); ctx.arc(x, y - 15, 2.4, 0, 7); ctx.fill();
+}});
+// Beer garden: fenced lawn with umbrellas, across from the museum
+const BG = [[XS - 72, FINY + 6], [XS - 22, FINY + 6], [XS - 22, FINY + 54], [XS - 72, FINY + 54]];
+objects.push({ d: depthOf(XS - 72, FINY + 54), draw() {
+  poly(BG.map(([x, y]) => P(x, y, 0.25)), 'rgba(246,236,206,.85)');
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+  // picket fence: posts and two rails
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  poly(BG.map(([x, y]) => P(x, y, 1.6)), null, '#ffffff', 2.2);
+  poly(BG.map(([x, y]) => P(x, y, 0.8)), null, 'rgba(255,255,255,.8)', 1.4);
+  for (let k = 0; k < 4; k++) { const a = BG[k], b = BG[(k + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 4);
+    for (let q = 0; q <= n; q++) { const x = a[0] + (b[0] - a[0]) * q / n, y = a[1] + (b[1] - a[1]) * q / n, p0 = P(x, y, 0.2), p1 = P(x, y, 2); ctx.beginPath(); ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.stroke(); } }
+}});
+[[-54, 16, '#f5c542'], [-36, 30, '#e86a4f'], [-54, 32, '#2f6fd1'], [-34, 14, '#f5c542'], [-36, 46, '#2f6fd1']].forEach(([dx, dy, col]) => {
+  objects.push({ d: depthOf(XS + dx, FINY + dy), box: () => anchorBox(XS + dx, FINY + dy, 22, 48), draw() {
+    const [a, b] = P(XS + dx, FINY + dy);
+    if (!NOSHADOW) { ctx.fillStyle = C.shadow; ctx.beginPath(); ctx.ellipse(a - 5, b + 2, 18, 8, 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#8a6440'; ctx.fillRect(a - 12, b - 8, 24, 4); ctx.fillRect(a - 10, b - 4, 2, 4); ctx.fillRect(a + 8, b - 4, 2, 4);
+    ctx.fillStyle = '#666'; ctx.fillRect(a - 1, b - 32, 2, 32);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(a - 20, b - 29); ctx.quadraticCurveTo(a, b - 45, a + 20, b - 29); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.moveTo(a, b - 41); ctx.quadraticCurveTo(a + 10, b - 37, a + 20, b - 29); ctx.lineTo(a, b - 29); ctx.closePath(); ctx.fill();
+  }});
+});
+// Food truck on the east shoulder, north of the museum
+const FT = 46;
+objects.push({ d: depthOf(XS + 16, FINY + 50 + FT), box: () => absBox([[XS + 12, FINY + 40 + FT], [XS + 26, FINY + 40 + FT], [XS + 26, FINY + 64 + FT], [XS + 12, FINY + 64 + FT]], 0, 7), draw() {
+  const fp = [[XS + 15, FINY + 40 + FT], [XS + 26, FINY + 40 + FT], [XS + 26, FINY + 64 + FT], [XS + 15, FINY + 64 + FT]];
+  groundShadow(fp, 5);
+  const { z } = extrude(fp, 5.6, '#fffaf0', '#f2a93b', '#e09a2e');
+  // serving hatch, awning and wheels on the west (course) side
+  const Q = (y, zz) => PZ(XS + 15, y, z + zz);
+  poly([Q(FINY + 46 + FT, 2.4), Q(FINY + 58 + FT, 2.4), Q(FINY + 58 + FT, 4.6), Q(FINY + 46 + FT, 4.6)], '#1b2233');
+  poly([Q(FINY + 45 + FT, 4.8), Q(FINY + 59 + FT, 4.8), PZ(XS + 12, FINY + 59 + FT, z + 4.2), PZ(XS + 12, FINY + 45 + FT, z + 4.2)], '#c4553b');
+  [FINY + 43 + FT, FINY + 61 + FT].forEach(y => { const [c, d] = Q(y, 0.3); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(c, d, 3.4, 0, 7); ctx.fill(); });
+}});
+// standard 3 m x 3 m pop-up canopy (drawn at 5.5 m so it reads at this scale)
+function tent(x, y, col, dark) {
+  objects.push({ d: depthOf(x, y), box: () => anchorBox(x, y, 34, 60), draw() {
+    const s = 5.4, z = hAt(x, y), hLeg = 5.0, hPeak = 6.8, val = 1.0;
+    const corners = [[x - s, y - s], [x + s, y - s], [x + s, y + s], [x - s, y + s]];
+    // shadow under the canopy
+    if (!NOSHADOW) poly(corners.map(([cx_, cy_]) => PZ(cx_ - 1.2, cy_ - 2.2, z + 0.05)), C.shadow);
+    // legs (back ones first)
+    ctx.strokeStyle = '#4b505e'; ctx.lineWidth = 1.8;
+    [corners[1], corners[2], corners[0], corners[3]].forEach(([cx_, cy_]) => { const a = PZ(cx_, cy_, z), b = PZ(cx_, cy_, z + hLeg); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); });
+    // valance on the two sides facing the viewer (south and west edges)
+    const E = (cx_, cy_, zz) => PZ(cx_, cy_, zz);
+    poly([E(x - s, y - s, z + hLeg - val), E(x + s, y - s, z + hLeg - val), E(x + s, y - s, z + hLeg), E(x - s, y - s, z + hLeg)], dark);
+    poly([E(x - s, y - s, z + hLeg - val), E(x - s, y + s, z + hLeg - val), E(x - s, y + s, z + hLeg), E(x - s, y - s, z + hLeg)], dark);
+    // low pyramid roof: four panels, the two facing the viewer lighter
+    const apex = E(x, y, z + hPeak), c = corners.map(([cx_, cy_]) => E(cx_, cy_, z + hLeg));
+    poly([c[1], c[2], apex], dark); poly([c[2], c[3], apex], dark);
+    poly([c[3], c[0], apex], col); poly([c[0], c[1], apex], col);
+    ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 0.7; poly([c[0], c[1], c[2], c[3]], null, 'rgba(0,0,0,.18)', 0.7);
+  }});
+}
+tent(XS - 34, FINY - 58, '#f4f6f9', '#c9d2de');   // registration
+tent(XS - 50, FINY - 58, '#f4f6f9', '#c9d2de');   // registration, second canopy
+tent(XS + 24, FINY - 34, '#2f6fd1', '#22549f');   // wheels pit
+tent(XS + 24, FINY + 10, '#c4553b', '#99402c');   // officials, beside the finish
+tent(XS - 62, FINY + 44, '#f5c542', '#d1a12a');   // beer garden bar
+// Finish gantry
+objects.push({ d: depthOf(XS, FINY) + 0.4, box: () => { const l = P(XS - HW - 1.5, FINY), r = P(XS + HW + 1.5, FINY); return [Math.min(l[0], r[0]) - 4, Math.min(l[1], r[1]) - 68, Math.max(l[0], r[0]) + 4, Math.max(l[1], r[1]) + 4]; }, draw() {
+  const l = P(XS - HW - 1.5, FINY), r = P(XS + HW + 1.5, FINY), hgt = 62;
+  ctx.fillStyle = C.ink; ctx.fillRect(l[0] - 2, l[1] - hgt, 4, hgt); ctx.fillRect(r[0] - 2, r[1] - hgt, 4, hgt);
+  poly([[l[0], l[1] - hgt - 3], [r[0], r[1] - hgt - 3], [r[0], r[1] - hgt + 15], [l[0], l[1] - hgt + 15]], '#c4553b');
+  // chequered trim
+  const n = 10;
+  for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n;
+    const a = [l[0] + (r[0] - l[0]) * t0, l[1] + (r[1] - l[1]) * t0 - hgt + 15], b = [l[0] + (r[0] - l[0]) * t1, l[1] + (r[1] - l[1]) * t1 - hgt + 15];
+    poly([a, b, [b[0], b[1] + 4], [a[0], a[1] + 4]], k % 2 ? '#fff' : C.ink); }
+}});
+
+// ---------- trees: rounded park trees and a few conifers, kept clear of everything
+const distRoad = (x, y) => { let m = 1e9; for (let i = 0; i < RD.length; i += 2) m = Math.min(m, Math.hypot(RD[i][0] - x, RD[i][1] - y)); return m; };
+const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const grow = (pts, k) => { const [cx, cy] = cen(pts); return pts.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
+let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const placed = [];
+// open fields: the big lawn inside the loop, the lawn east of the museum, and the event area
+const fields = [
+  [XS - 62, FINY + 78, 48, 58],
+  [XS - 40, FINY - 8, 26, 30],
+  [XS + 95, FINY + 70, 30, 34],
+];
+const inField = (x, y) => fields.some(([fx, fy, rx, ry]) => ((x - fx) / rx) ** 2 + ((y - fy) / ry) ** 2 < 1);
+for (let n = 0; n < 30000 && placed.length < 420; n++) {
+  const x = XMIN + 5 + rnd() * (XMAX - XMIN - 10), y = YMIN + 5 + rnd() * (YMAX - YMIN - 10);
+  if (distRoad(x, y) < 17) continue;
+  if (inPoly(outset(reservoirShape().pts, reservoirShape().cx, reservoirShape().cy, 10), x, y) || inPoly(grow(LM.museum, 1.6), x, y) || inPoly(grow(LM.conservatory, 1.9), x, y)) continue;
+  if (Math.hypot(x - STATUE[0], y - STATUE[1]) < D.statueR + 12 || Math.hypot(x - RBX, y - RBY) < RBR + 12) continue;
+  if (x > XS - 82 && x < XS + 50 && y > FINY - 76 && y < FINY + 120) continue;
+  if (inField(x, y)) continue;
+  if (placed.some(p => Math.hypot(p.x - x, p.y - y) < 7.5)) continue;
+  placed.push({ x, y, s: 0.8 + rnd() * 0.55, k: rnd() < 0.2 ? 'conifer' : 'round', t: Math.floor(rnd() * 3) });
+}
+placed.forEach(tr => objects.push({ d: depthOf(tr.x, tr.y), box: () => anchorBox(tr.x, tr.y, 13 * tr.s, 42 * tr.s), draw() {
+  const [cx, cy] = P(tr.x, tr.y), s = tr.s;
+  if (!NOSHADOW) { ctx.fillStyle = C.shadow; ctx.beginPath(); ctx.ellipse(cx - 6 * s, cy + 2 * s, 11 * s, 5 * s, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#6b4a2b'; ctx.fillRect(cx - 1.6 * s, cy - 9 * s, 3.2 * s, 9 * s);
+  if (tr.k === 'conifer') {
+    ctx.fillStyle = C.conifer; ctx.beginPath(); ctx.moveTo(cx, cy - 34 * s); ctx.lineTo(cx + 10 * s, cy - 7 * s); ctx.lineTo(cx - 10 * s, cy - 7 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(cx, cy - 34 * s); ctx.lineTo(cx - 10 * s, cy - 7 * s); ctx.lineTo(cx - 2 * s, cy - 7 * s); ctx.closePath(); ctx.fill();
+  } else {
+    const col = C.canopy[tr.t];
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy - 17 * s, 10 * s, 0, 7); ctx.arc(cx - 6 * s, cy - 12 * s, 7 * s, 0, 7); ctx.arc(cx + 6 * s, cy - 12 * s, 7 * s, 0, 7); ctx.fill();
+    ctx.fillStyle = C.canopyHi; ctx.beginPath(); ctx.arc(cx - 3 * s, cy - 20 * s, 5 * s, 0, 7); ctx.fill();
+  }
+}}));
+
+function footpaths() {
+  const [rx, ry] = cen(LM.reservoir), [kx, ky] = cen(LM.conservatory);
+  const RS = reservoirShape(), resRing = outset(RS.pts, RS.cx, RS.cy, 5.5);
+  const curve = (a, b, c, n = 40) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n; return [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]]; });
+  const paths = [
+    [resRing, true],
+    [curve(STATUE, [STATUE[0] - 10, (STATUE[1] + ky) / 2 + 6], [kx + 6, ky - 4]), false],
+  ];
+  paths.forEach(([p, c]) => fillQuads(ribbonQuads(p, 1.9, c), '#e9dfc4'));
+}
+// ---------- live layer: riders and race pins over a pre-rendered park
+const cum = [0]; for (let i = 1; i <= RD.length; i++) { const a = RD[i - 1], b = RD[i % RD.length]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+const LEN = cum[cum.length - 1];
+let iF = 0; RD.forEach((p, i) => { if (Math.hypot(p[0] - XS, p[1] - FINY) < Math.hypot(RD[iF][0] - XS, RD[iF][1] - FINY)) iF = i; });
+const along = d => { d = ((d % LEN) + LEN) % LEN; let i = 0; while (cum[i + 1] < d) i++; const a = RD[i], b = RD[(i + 1) % RD.length], f = (d - cum[i]) / (cum[i + 1] - cum[i]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+const JERSEYS = ['#c4553b', '#f5c542', '#2f6fd1', '#ffffff', '#3d9149', '#9b5bd1', '#e86a4f', '#1b2233'];
+function drawRider(x, y, col) {
+  const [cx, cy] = P(x, y, 0.3);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx, cy, 5.5, 2.2, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cx - 3.2, cy - 2.6, 2.7, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 3.2, cy - 2.6, 2.7, 0, 7); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(cx - 2.8, cy - 10.5, 5.6, 6.5, 1.5); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.fillStyle = '#f2c9a0'; ctx.beginPath(); ctx.arc(cx, cy - 12.8, 2, 0, 7); ctx.fill(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cy - 13.6, 2.2, Math.PI, 0); ctx.fill();
+}
+const POIS = [
+  { id: 'finish', name: 'Start / Finish', top: 66, x: XS, y: FINY, text: 'The line is on the straight right outside the Asian Art Museum. Races run back to back from 10:00am to 7:00pm, with podiums about 30 minutes after each finish.' },
+  { id: 'reg', name: 'Registration', top: 40, x: XS - 42, y: FINY - 58, text: 'Pick up numbers at the white tents. Day-of entries: $70 for your first race, $30 for a second.' },
+  { id: 'pit', name: 'Wheels Pit', top: 40, x: XS + 24, y: FINY - 34, text: 'Wheels in, wheels out, right beside the finish. Floor pump and repair stand on hand.' },
+  { id: 'food', name: 'Food Truck', top: 34, x: XS + 20, y: FINY + 98, text: 'Lunch and snacks from 9:30am to 6:30pm on the finishing straight.' },
+  { id: 'beer', name: 'Beer Garden', top: 48, x: XS - 47, y: FINY + 30, text: 'The WSBA beer garden faces the museum across the finishing straight and stays open until 8:30pm.' },
+];
+let selected = 'finish', hover = null, bg = null, scale = 1, dpr = 1;
+const OCCLUDERS = objects.filter(o => o.box).map(o => (o.bb = o.box(), o));
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mctx = canvas.getContext('2d');
+canvas.style.aspectRatio = W + ' / ' + H;
+
+function buildScene() {
+  const cw = canvas.clientWidth || W;
+  scale = cw / W; dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bw = Math.round(W * scale * dpr), bh = Math.round(H * scale * dpr);
+  bg = document.createElement('canvas'); bg.width = bw; bg.height = bh;
+  ctx = bg.getContext('2d'); ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  ground(); reservoir(); footpaths(); roads();
+  objects.slice().sort((a, b) => a.d - b.d).forEach(o => o.draw());
+  canvas.width = bw; canvas.height = bh;
+}
+function drawPins(t) {
+  // pins stay a constant on-screen size, whatever the map's scale
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const k = Math.max(0.6, Math.min(1, scale * 1.4));      // smaller pins on small maps
+  const labels = [];
+  POIS.forEach(p => {
+    const [lx, ly] = P(p.x, p.y);
+    const cx = lx * scale, gy = ly * scale;
+    const bob = reduce ? 0 : Math.sin(t / 420) * 2 * k;
+    const on = p.id === selected || p.id === hover;
+    const y = gy - p.top * scale - 34 * k + bob, s = 10 * k;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2 * k;
+    ctx.beginPath(); ctx.moveTo(cx, y + s - 1); ctx.lineTo(cx, gy - 12 * k); ctx.stroke();
+    ctx.fillStyle = 'rgba(27,34,51,.35)'; ctx.beginPath(); ctx.ellipse(cx, gy - 10 * k, 3.5 * k, 1.8 * k, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = on ? '#f5c542' : '#ffffff';
+    ctx.beginPath(); ctx.moveTo(cx, y - s); ctx.lineTo(cx + s, y); ctx.lineTo(cx, y + s); ctx.lineTo(cx - s, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (on) labels.push({ p, cx, y, s });
+    p.sx = cx; p.sy = y;
+  });
+  // labels last, above every pin and rider, kept inside the map
+  const cwPx = canvas.width / dpr;
+  labels.forEach(({ p, cx, y, s }) => {
+    const fs = Math.round(14 * Math.max(k, 0.85));
+    ctx.font = `700 ${fs}px "Pixelify Sans", monospace`;
+    const w = ctx.measureText(p.name).width + 16, bh = fs + 9;
+    const bx = Math.max(4, Math.min(cwPx - w - 4, cx - w / 2)), by = Math.max(4, y - s - 6 - bh);
+    ctx.fillStyle = 'rgba(27,34,51,.25)'; ctx.beginPath(); ctx.roundRect(bx + 2, by + 2, w, bh, 4); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.roundRect(bx, by, w, bh, 4); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.name, bx + w / 2, by + bh / 2 + 1);
+    ctx.textBaseline = 'alphabetic';
+  });
+}
+function frame(t) {
+  if (!bg) return;
+  ctx = mctx;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(bg, 0, 0);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  const lead = cum[iF] - 260 + (reduce ? 0 : t / 1000 * 38);
+  const riders = JERSEYS.map((col, i) => {
+    const [x0, y] = along(lead - i * 4.5 - (i % 3) * 1.5), x = x0 + (i % 3 - 1) * 2.2, [cx, cy] = P(x, y, 0.3);
+    return { d: depthOf(x, y), cx, cy, draw: () => drawRider(x, y, col) };
+  });
+  const front = new Set();
+  riders.forEach(r => OCCLUDERS.forEach(o => {
+    if (o.d > r.d && o.bb[0] < r.cx + 7 && o.bb[2] > r.cx - 7 && o.bb[1] < r.cy + 3 && o.bb[3] > r.cy - 18) front.add(o);
+  }));
+  NOSHADOW = true;
+  riders.concat([...front]).sort((a, b) => a.d - b.d).forEach(o => o.draw());
+  NOSHADOW = false;
+  drawPins(t);
+}
+function loop(t) { frame(t); requestAnimationFrame(loop); }
+
+// interaction
+const title = document.getElementById('poi-title'), text = document.getElementById('poi-text'), list = document.getElementById('poi-list');
+POIS.forEach(p => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'poi-' + p.id; b.textContent = p.name;
+  b.addEventListener('click', () => select(p.id));
+  list.appendChild(b);
+});
+function select(id) {
+  selected = id;
+  const p = POIS.find(q => q.id === id);
+  title.textContent = p.name; text.textContent = p.text;
+  list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.id === 'poi-' + id ? 'true' : 'false'));
+  if (reduce) frame(0);
+}
+function hit(ev) {
+  const r = canvas.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, bd = 24;
+  POIS.forEach(p => { const d = Math.hypot(p.sx - x, p.sy - y); if (d < bd) { bd = d; best = p.id; } });
+  return best;
+}
+canvas.addEventListener('mousemove', ev => { hover = hit(ev); canvas.style.cursor = hover ? 'pointer' : 'default'; if (reduce) frame(0); });
+canvas.addEventListener('mouseleave', () => { hover = null; if (reduce) frame(0); });
+canvas.addEventListener('click', ev => { const h = hit(ev); if (h) select(h); });
+
+let rt = null;
+const rebuild = () => { buildScene(); frame(performance.now()); };
+new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(rebuild, 150); }).observe(canvas.parentElement);
+select('finish');
+rebuild();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => frame(performance.now()));
+if (!reduce) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
